@@ -1,0 +1,196 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Learn-Redis",
+    "version": "1.0.0",
+    "description": "APIs from the site-banner, otp-redis and redis-basics projects. Each project runs on port 3000, so run one at a time."
+  },
+  "servers": [{ "url": "http://localhost:3000", "description": "Local" }],
+  "tags": [
+    { "name": "site-banner", "description": "Store a site-wide banner string in Redis (key: app:banner)" },
+    { "name": "otp-redis", "description": "One-time passwords stored in Redis with a 60 second expiry (key: otp:<email>)" },
+    { "name": "redis-basics", "description": "Connectivity checks for Redis and MongoDB" }
+  ],
+  "paths": {
+    "/banner": {
+      "post": {
+        "tags": ["site-banner"],
+        "x-apidog-folder": "site-banner",
+        "summary": "Set banner",
+        "operationId": "setBanner",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["value"],
+                "properties": { "value": { "type": "string", "description": "Banner text" } }
+              },
+              "example": { "value": "Welcome to our Website" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Banner saved",
+            "content": { "application/json": { "example": { "success": true } } }
+          }
+        }
+      },
+      "get": {
+        "tags": ["site-banner"],
+        "x-apidog-folder": "site-banner",
+        "summary": "Get banner",
+        "operationId": "getBanner",
+        "responses": {
+          "200": {
+            "description": "Current banner (null if not set)",
+            "content": { "application/json": { "example": { "success": true, "response": "Welcome to our Website" } } }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["site-banner"],
+        "x-apidog-folder": "site-banner",
+        "summary": "Delete banner",
+        "operationId": "deleteBanner",
+        "responses": {
+          "200": {
+            "description": "Banner removed",
+            "content": { "application/json": { "example": { "success": true } } }
+          }
+        }
+      }
+    },
+    "/banner/exist": {
+      "get": {
+        "tags": ["site-banner"],
+        "x-apidog-folder": "site-banner",
+        "summary": "Check banner exists",
+        "operationId": "bannerExists",
+        "responses": {
+          "200": {
+            "description": "Whether the banner key exists",
+            "content": { "application/json": { "example": { "success": true, "exist": true } } }
+          }
+        }
+      }
+    },
+    "/otp": {
+      "post": {
+        "tags": ["otp-redis"],
+        "x-apidog-folder": "otp-redis",
+        "summary": "Generate OTP",
+        "description": "Creates a 6-digit OTP for the email, valid for 60 seconds.",
+        "operationId": "generateOtp",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["email"],
+                "properties": { "email": { "type": "string", "format": "email" } }
+              },
+              "example": { "email": "test@example.com" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OTP generated",
+            "content": { "application/json": { "example": { "success": true, "otp": 123456 } } }
+          }
+        }
+      }
+    },
+    "/otp/verify": {
+      "post": {
+        "tags": ["otp-redis"],
+        "x-apidog-folder": "otp-redis",
+        "summary": "Verify OTP",
+        "description": "Send code as a string (e.g. \"123456\"): Redis returns a string and the server compares with !==.",
+        "operationId": "verifyOtp",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["email", "code"],
+                "properties": {
+                  "email": { "type": "string", "format": "email" },
+                  "code": { "type": "string", "description": "The 6-digit OTP, as a string" }
+                }
+              },
+              "example": { "email": "test@example.com", "code": "123456" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Verified",
+            "content": { "application/json": { "example": { "success": true, "message": "Verification Completed" } } }
+          },
+          "400": {
+            "description": "Wrong or expired code",
+            "content": { "application/json": { "example": { "message": "Invalid Or Expired Otp" } } }
+          }
+        }
+      }
+    },
+    "/otp/{email}/ttl": {
+      "get": {
+        "tags": ["otp-redis"],
+        "x-apidog-folder": "otp-redis",
+        "summary": "Get OTP time to live",
+        "description": "Seconds left before the OTP expires. -2 means no OTP exists.",
+        "operationId": "otpTtl",
+        "parameters": [
+          {
+            "name": "email",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" },
+            "example": "test@example.com"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "TTL in seconds",
+            "content": { "application/json": { "example": { "ttl": 42 } } }
+          }
+        }
+      }
+    },
+    "/redis": {
+      "get": {
+        "tags": ["redis-basics"],
+        "x-apidog-folder": "redis-basics",
+        "summary": "Ping Redis",
+        "operationId": "pingRedis",
+        "responses": {
+          "200": {
+            "description": "Redis is reachable",
+            "content": { "application/json": { "example": { "redis": "PONG" } } }
+          }
+        }
+      }
+    },
+    "/mongo-test": {
+      "get": {
+        "tags": ["redis-basics"],
+        "x-apidog-folder": "redis-basics",
+        "summary": "Test MongoDB connection",
+        "operationId": "mongoTest",
+        "responses": {
+          "200": {
+            "description": "MongoDB is reachable",
+            "content": { "application/json": { "example": { "mongo": "connected", "database": "mongo_redis" } } }
+          }
+        }
+      }
+    }
+  }
+}
