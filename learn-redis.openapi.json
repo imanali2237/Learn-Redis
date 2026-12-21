@@ -3,18 +3,46 @@
   "info": {
     "title": "Learn-Redis",
     "version": "1.0.0",
-    "description": "APIs from the site-banner, otp-redis and redis-basics projects. Each project runs on port 3000, so run one at a time."
+    "description": "APIs from the site-banner, otp-redis, redis-basics, user-profile, pub-sub and leaderboard projects. Each project runs on port 3000, so run one at a time."
   },
-  "servers": [{ "url": "http://localhost:3000", "description": "Local" }],
+  "servers": [
+    {
+      "url": "http://localhost:3000",
+      "description": "Local"
+    }
+  ],
   "tags": [
-    { "name": "site-banner", "description": "Store a site-wide banner string in Redis (key: app:banner)" },
-    { "name": "otp-redis", "description": "One-time passwords stored in Redis with a 60 second expiry (key: otp:<email>)" },
-    { "name": "redis-basics", "description": "Connectivity checks for Redis and MongoDB" }
+    {
+      "name": "site-banner",
+      "description": "Store a site-wide banner string in Redis (key: app:banner)"
+    },
+    {
+      "name": "otp-redis",
+      "description": "One-time passwords stored in Redis with a 60 second expiry (key: otp:<email>)"
+    },
+    {
+      "name": "redis-basics",
+      "description": "Connectivity checks for Redis and MongoDB"
+    },
+    {
+      "name": "user-profile",
+      "description": "User profile fields stored in a Redis hash (key: user:<id>.json)"
+    },
+    {
+      "name": "pub-sub",
+      "description": "Publish notifications on the Redis 'notifications' channel. Run `npm run subscriber` to receive them."
+    },
+    {
+      "name": "leaderboard",
+      "description": "Leaderboard using a Redis sorted set (key: leaderboard), plus counters total:players and total:answers"
+    }
   ],
   "paths": {
     "/banner": {
       "post": {
-        "tags": ["site-banner"],
+        "tags": [
+          "site-banner"
+        ],
         "x-apidog-folder": "site-banner",
         "summary": "Set banner",
         "operationId": "setBanner",
@@ -24,62 +52,105 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["value"],
-                "properties": { "value": { "type": "string", "description": "Banner text" } }
+                "required": [
+                  "value"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "string",
+                    "description": "Banner text"
+                  }
+                }
               },
-              "example": { "value": "Welcome to our Website" }
+              "example": {
+                "value": "Welcome to our Website"
+              }
             }
           }
         },
         "responses": {
           "200": {
             "description": "Banner saved",
-            "content": { "application/json": { "example": { "success": true } } }
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true
+                }
+              }
+            }
           }
         }
       },
       "get": {
-        "tags": ["site-banner"],
+        "tags": [
+          "site-banner"
+        ],
         "x-apidog-folder": "site-banner",
         "summary": "Get banner",
         "operationId": "getBanner",
         "responses": {
           "200": {
             "description": "Current banner (null if not set)",
-            "content": { "application/json": { "example": { "success": true, "response": "Welcome to our Website" } } }
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "response": "Welcome to our Website"
+                }
+              }
+            }
           }
         }
       },
       "delete": {
-        "tags": ["site-banner"],
+        "tags": [
+          "site-banner"
+        ],
         "x-apidog-folder": "site-banner",
         "summary": "Delete banner",
         "operationId": "deleteBanner",
         "responses": {
           "200": {
             "description": "Banner removed",
-            "content": { "application/json": { "example": { "success": true } } }
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true
+                }
+              }
+            }
           }
         }
       }
     },
     "/banner/exist": {
       "get": {
-        "tags": ["site-banner"],
+        "tags": [
+          "site-banner"
+        ],
         "x-apidog-folder": "site-banner",
         "summary": "Check banner exists",
         "operationId": "bannerExists",
         "responses": {
           "200": {
             "description": "Whether the banner key exists",
-            "content": { "application/json": { "example": { "success": true, "exist": true } } }
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "exist": true
+                }
+              }
+            }
           }
         }
       }
     },
     "/otp": {
       "post": {
-        "tags": ["otp-redis"],
+        "tags": [
+          "otp-redis"
+        ],
         "x-apidog-folder": "otp-redis",
         "summary": "Generate OTP",
         "description": "Creates a 6-digit OTP for the email, valid for 60 seconds.",
@@ -90,24 +161,42 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["email"],
-                "properties": { "email": { "type": "string", "format": "email" } }
+                "required": [
+                  "email"
+                ],
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  }
+                }
               },
-              "example": { "email": "test@example.com" }
+              "example": {
+                "email": "test@example.com"
+              }
             }
           }
         },
         "responses": {
           "200": {
             "description": "OTP generated",
-            "content": { "application/json": { "example": { "success": true, "otp": 123456 } } }
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "otp": 123456
+                }
+              }
+            }
           }
         }
       }
     },
     "/otp/verify": {
       "post": {
-        "tags": ["otp-redis"],
+        "tags": [
+          "otp-redis"
+        ],
         "x-apidog-folder": "otp-redis",
         "summary": "Verify OTP",
         "description": "Send code as a string (e.g. \"123456\"): Redis returns a string and the server compares with !==.",
@@ -118,31 +207,58 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["email", "code"],
+                "required": [
+                  "email",
+                  "code"
+                ],
                 "properties": {
-                  "email": { "type": "string", "format": "email" },
-                  "code": { "type": "string", "description": "The 6-digit OTP, as a string" }
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  },
+                  "code": {
+                    "type": "string",
+                    "description": "The 6-digit OTP, as a string"
+                  }
                 }
               },
-              "example": { "email": "test@example.com", "code": "123456" }
+              "example": {
+                "email": "test@example.com",
+                "code": "123456"
+              }
             }
           }
         },
         "responses": {
           "200": {
             "description": "Verified",
-            "content": { "application/json": { "example": { "success": true, "message": "Verification Completed" } } }
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "message": "Verification Completed"
+                }
+              }
+            }
           },
           "400": {
             "description": "Wrong or expired code",
-            "content": { "application/json": { "example": { "message": "Invalid Or Expired Otp" } } }
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Invalid Or Expired Otp"
+                }
+              }
+            }
           }
         }
       }
     },
     "/otp/{email}/ttl": {
       "get": {
-        "tags": ["otp-redis"],
+        "tags": [
+          "otp-redis"
+        ],
         "x-apidog-folder": "otp-redis",
         "summary": "Get OTP time to live",
         "description": "Seconds left before the OTP expires. -2 means no OTP exists.",
@@ -152,42 +268,386 @@
             "name": "email",
             "in": "path",
             "required": true,
-            "schema": { "type": "string" },
+            "schema": {
+              "type": "string"
+            },
             "example": "test@example.com"
           }
         ],
         "responses": {
           "200": {
             "description": "TTL in seconds",
-            "content": { "application/json": { "example": { "ttl": 42 } } }
+            "content": {
+              "application/json": {
+                "example": {
+                  "ttl": 42
+                }
+              }
+            }
           }
         }
       }
     },
     "/redis": {
       "get": {
-        "tags": ["redis-basics"],
+        "tags": [
+          "redis-basics"
+        ],
         "x-apidog-folder": "redis-basics",
         "summary": "Ping Redis",
         "operationId": "pingRedis",
         "responses": {
           "200": {
             "description": "Redis is reachable",
-            "content": { "application/json": { "example": { "redis": "PONG" } } }
+            "content": {
+              "application/json": {
+                "example": {
+                  "redis": "PONG"
+                }
+              }
+            }
           }
         }
       }
     },
     "/mongo-test": {
       "get": {
-        "tags": ["redis-basics"],
+        "tags": [
+          "redis-basics"
+        ],
         "x-apidog-folder": "redis-basics",
         "summary": "Test MongoDB connection",
         "operationId": "mongoTest",
         "responses": {
           "200": {
             "description": "MongoDB is reachable",
-            "content": { "application/json": { "example": { "mongo": "connected", "database": "mongo_redis" } } }
+            "content": {
+              "application/json": {
+                "example": {
+                  "mongo": "connected",
+                  "database": "mongo_redis"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/user-profile/{id}": {
+      "post": {
+        "tags": [
+          "user-profile"
+        ],
+        "x-apidog-folder": "user-profile",
+        "summary": "Save user profile",
+        "operationId": "saveUserProfile",
+        "description": "Writes each key in `data` as a field of the Redis hash with HSET. `raw` is the number of new fields added (0 if all fields already existed).",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "data"
+                ],
+                "properties": {
+                  "data": {
+                    "type": "object",
+                    "description": "Profile fields to save",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "example": {
+                "data": {
+                  "name": "Iman",
+                  "email": "test@example.com",
+                  "city": "Lahore"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Profile saved",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "raw": 3
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "user-profile"
+        ],
+        "x-apidog-folder": "user-profile",
+        "summary": "Get user profile",
+        "operationId": "getUserProfile",
+        "description": "Returns all fields of the user's Redis hash with HGETALL. `raw` is {} if the user has no profile.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Profile fields",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "raw": {
+                    "name": "Iman",
+                    "email": "test@example.com",
+                    "city": "Lahore"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notifications": {
+      "post": {
+        "tags": [
+          "pub-sub"
+        ],
+        "x-apidog-folder": "pub-sub",
+        "summary": "Send notification",
+        "operationId": "sendNotification",
+        "description": "Publishes {title, createdAt} to the 'notifications' channel. The count is how many subscribers were connected at that moment; it is 0 if no subscriber is running.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "description": "Defaults to \"Default Title\""
+                  }
+                }
+              },
+              "example": {
+                "title": "Hello"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Published",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Notification sent to 1 subscribers"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/user/{id}": {
+      "post": {
+        "tags": [
+          "leaderboard"
+        ],
+        "x-apidog-folder": "leaderboard",
+        "summary": "Create player",
+        "operationId": "createPlayer",
+        "description": "Adds the player to the leaderboard with 0 points and increments total:players.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "alice"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "message": "user created"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Already on the leaderboard",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "user already exists"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/user/{id}/score": {
+      "post": {
+        "tags": [
+          "leaderboard"
+        ],
+        "x-apidog-folder": "leaderboard",
+        "summary": "Change score",
+        "operationId": "changeScore",
+        "description": "Adds points (negative to subtract) with ZINCRBY and increments total:answers. Creates the player if missing.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "alice"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "points"
+                ],
+                "properties": {
+                  "points": {
+                    "type": "number"
+                  }
+                }
+              },
+              "example": {
+                "points": 10
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "New score",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "score": 10
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/leaderboard": {
+      "get": {
+        "tags": [
+          "leaderboard"
+        ],
+        "x-apidog-folder": "leaderboard",
+        "summary": "Top 5 players",
+        "operationId": "topPlayers",
+        "description": "Highest scores first (ZREVRANGE 0 4 WITHSCORES).",
+        "responses": {
+          "200": {
+            "description": "Top 5",
+            "content": {
+              "application/json": {
+                "example": [
+                  {
+                    "id": "alice",
+                    "score": 30
+                  },
+                  {
+                    "id": "bob",
+                    "score": 10
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/user/{id}/rank": {
+      "get": {
+        "tags": [
+          "leaderboard"
+        ],
+        "x-apidog-folder": "leaderboard",
+        "summary": "Player rank",
+        "operationId": "playerRank",
+        "description": "1-based rank, highest score = 1.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "alice"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Rank",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "alice",
+                  "rank": 1
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not on the leaderboard",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "user not found"
+                }
+              }
+            }
           }
         }
       }
